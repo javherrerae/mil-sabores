@@ -2,6 +2,7 @@ import { Link, NavLink, Navigate, useNavigate } from 'react-router-dom'
 import { cerrarSesion, esAdmin } from '../lib/authDemo'
 
 import '../css/bootstrap.min.css'
+import '../css/admin.css'
 
 const enlaces = [
   { to: '/admin', texto: 'Dashboard' },
@@ -34,7 +35,7 @@ function AdminLayout({ children }) {
       style={{ minHeight: '80vh' }}
     >
       <aside
-        className="bg-dark text-white p-3 d-flex flex-column"
+        className="admin-lateral p-3 d-flex flex-column"
         style={{ width: '230px' }}
       >
         <h2 className="h5 mb-4">Mil Sabores Admin</h2>
@@ -46,23 +47,23 @@ function AdminLayout({ children }) {
               to={enlace.to}
               end={enlace.to === '/admin'}
               className={({ isActive }) =>
-                'nav-link text-white rounded' + (isActive ? ' bg-primary' : '')
-              }
+              'nav-link admin-enlace rounded' + (isActive ? ' activo' : '')
+            }
             >
               {enlace.texto}
             </NavLink>
           ))}
         </nav>
 
-        <Link to="/" className="btn btn-light mb-2">
+        <Link to="/" className="btn admin-boton-tienda mb-2">
           Tienda
         </Link>
-        <button type="button" className="btn btn-danger" onClick={salir}>
+        <button type="button" className="btn admin-boton-salir" onClick={salir}>
           Cerrar sesión
         </button>
       </aside>
 
-      <main className="flex-grow-1 bg-light p-4">{children}</main>
+      <main className="flex-grow-1 admin-contenido p-4">{children}</main>
     </div>
   )
 }

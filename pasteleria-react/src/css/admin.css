@@ -1,0 +1,49 @@
+/* Barra lateral del panel admin */
+.admin-lateral {
+  background-color: #5D4037;
+  color: #FFF5E1;
+}
+
+.admin-enlace {
+  color: #FFF5E1;
+}
+
+.admin-enlace:hover {
+  background-color: rgba(255, 245, 225, 0.15);
+  color: #FFF5E1;
+}
+
+/* Enlace de la página actual*/
+.admin-enlace.activo {
+  background-color: #FFC0CB;
+  color: #5D4037;
+  font-weight: bold;
+}
+
+/* Área de contenido */
+.admin-contenido {
+  background-color: #FFF5E1;
+}
+
+/* Botones de la barra lateral */
+.admin-boton-tienda {
+  background-color: #D7CCC8;
+  color: #5D4037;
+  border: none;
+}
+
+.admin-boton-tienda:hover {
+  background-color: #FFF5E1;
+  color: #5D4037;
+}
+
+.admin-boton-salir {
+  background-color: transparent;
+  color: #FFC0CB;
+  border: 1px solid #FFC0CB;
+}
+
+.admin-boton-salir:hover {
+  background-color: #FFC0CB;
+  color: #5D4037;
+}
