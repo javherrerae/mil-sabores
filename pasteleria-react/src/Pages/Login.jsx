@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { esAdmin, iniciarSesion } from '../lib/authDemo'
 import '../css/estilos.css'
@@ -10,6 +10,11 @@ function Login() {
   const [procesando, setProcesando] = useState(false)
   const navigate = useNavigate()
   const location = useLocation()
+  const campoCorreo = useRef(null)
+
+  useEffect(() => {
+    campoCorreo.current.focus()
+  }, [])
 
   async function ingresar(evento) {
     evento.preventDefault()
@@ -50,6 +55,7 @@ function Login() {
             <label htmlFor="emailLogin">Correo electrónico</label>
             <input
               type="email" id="emailLogin" autoComplete="username"
+              ref={campoCorreo}
               value={email} onChange={(e) => setEmail(e.target.value)}
               placeholder="correo@ejemplo.com" required
             />
