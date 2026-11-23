@@ -1,4 +1,4 @@
-import { calcularPrecioFinal } from './productos'
+import { calcularPrecioFinal } from './productos.js'
 
 const CLAVE = 'carritoMilSabores'
 
