@@ -1,24 +1,10 @@
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
-
-function Buscador() {
-  const [busqueda, setBusqueda] = useState('')
-
+function FormularioBusqueda({ valorInicial }) {
+  const [busqueda, setBusqueda] = useState(valorInicial)
   const navigate = useNavigate()
-  const location = useLocation()
-
-  // Sincronizar el buscador con la dirección del catálogo
-  useEffect(() => {
-    const parametros = new URLSearchParams(location.search)
-
-    if (location.pathname.toLowerCase() === '/catalogo') {
-      setBusqueda(parametros.get('q') || '')
-    } else {
-      setBusqueda('')
-    }
-  }, [location.pathname, location.search])
 
   function buscarProducto(evento) {
     evento.preventDefault()
@@ -63,6 +49,24 @@ function Buscador() {
         />
       </button>
     </form>
+  )
+}
+
+function Buscador() {
+  const location = useLocation()
+
+  const parametros = new URLSearchParams(location.search)
+
+  const valorInicial =
+    location.pathname.toLowerCase() === '/catalogo'
+      ? parametros.get('q') || ''
+      : ''
+
+  return (
+    <FormularioBusqueda
+      key={location.pathname + location.search}
+      valorInicial={valorInicial}
+    />
   )
 }
 
