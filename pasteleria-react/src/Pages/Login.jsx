@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { esAdmin, iniciarSesion } from '../lib/authDemo'
+import { iniciarSesion, obtenerRol } from '../lib/auth'
 import '../css/estilos.css'
 
 function Login() {
@@ -31,9 +31,14 @@ function Login() {
         setError('Correo o contraseña incorrectos.')
         return
       }
-      navigate(esAdmin() ? '/admin' : '/Perfil', { replace: true })
+      // Admin y vendedor van al panel; el cliente, a su perfil
+      // Cada rol llega a su página de inicio
+      const rol = obtenerRol()
+      if (rol === 'ADMIN') navigate('/admin', { replace: true })
+      else if (rol === 'VENDEDOR') navigate('/admin/ordenes', { replace: true })
+      else navigate('/Perfil', { replace: true })
     } catch {
-      setError('No fue posible iniciar sesión en esta demostración.')
+      setError('No se pudo conectar con el servidor. Intenta más tarde.')
     } finally {
       setProcesando(false)
     }
@@ -44,10 +49,9 @@ function Login() {
       <div className="caja-formulario">
         <h1 className="titulo-centrado">Iniciar Sesión</h1>
         <p className="subtitulo-centrado">¡Qué bueno verte de nuevo!</p>
-        <p className="nota-campo">Acceso de demostración local. No uses credenciales reales.</p>
 
         {location.state?.registroExitoso && (
-          <p className="mensaje-exito" role="status">Cuenta de demostración creada. Ya puedes ingresar.</p>
+          <p className="mensaje-exito" role="status">Cuenta creada con éxito. Ya puedes ingresar.</p>
         )}
 
         <form id="formLogin" onSubmit={ingresar} noValidate>

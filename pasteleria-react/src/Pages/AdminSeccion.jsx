@@ -1,41 +1,46 @@
 import { Link, useParams } from 'react-router-dom'
+import { useSesion } from '../hooks/useSesion'
+import AdminOrdenes from './AdminOrdenes'
+import AdminProductos from './AdminProductos'
+import AdminCategorias from './AdminCategorias'
+import AdminUsuarios from './AdminUsuarios'
 
-const secciones = [
-  { clave: 'ordenes', titulo: 'Órdenes', descripcion: 'Gestión y seguimiento de todas las órdenes de compra.', espacio: 'la tabla de órdenes y sus boletas' },
-  { clave: 'productos', titulo: 'Productos', descripcion: 'Administración del inventario y de los productos disponibles.', espacio: 'el inventario y el listado de productos críticos' },
-  { clave: 'categorias', titulo: 'Categorías', descripcion: 'Organización de los productos por categoría.', espacio: 'la lista de categorías' },
-  { clave: 'usuarios', titulo: 'Usuarios', descripcion: 'Gestión de cuentas de usuario y sus roles.', espacio: 'los usuarios y su historial de compras' },
-  { clave: 'reportes', titulo: 'Reportes', descripcion: 'Informes detallados sobre las operaciones de la tienda.', espacio: 'los reportes de ventas' },
-  { clave: 'perfil', titulo: 'Perfil', descripcion: 'Información personal del administrador.', espacio: 'los datos del perfil del administrador' }
-]
+// Cada sección indica qué componente muestra y qué roles pueden verla
+const secciones = {
+  ordenes: { componente: AdminOrdenes, roles: ['ADMIN', 'VENDEDOR'] },
+  productos: { componente: AdminProductos, roles: ['ADMIN', 'VENDEDOR'] },
+  categorias: { componente: AdminCategorias, roles: ['ADMIN'] },
+  usuarios: { componente: AdminUsuarios, roles: ['ADMIN'] }
+}
 
 function AdminSeccion() {
   // logica
   const { seccion } = useParams()
-  const datos = secciones.find((item) => item.clave === seccion)
+  const { rol } = useSesion()
+  const datos = secciones[seccion]
 
   if (!datos) {
     return (
       <div>
         <h1 className="h3">Sección no encontrada</h1>
-        <Link to="/admin">Volver al Dashboard</Link>
+        <Link to="/admin/ordenes">Volver al panel</Link>
+      </div>
+    )
+  }
+
+  // Restricción por rol: aunque escriba la URL a mano, no puede entrar
+  if (!datos.roles.includes(rol)) {
+    return (
+      <div>
+        <h1 className="h3">Acceso restringido</h1>
+        <p className="text-muted">No tienes permisos para ver esta sección.</p>
       </div>
     )
   }
 
   // render
-  return (
-    <div>
-      <h1 className="h3">{datos.titulo}</h1>
-      <p className="text-muted">{datos.descripcion}</p>
-
-      <div className="card">
-        <div className="card-body text-center text-muted py-5">
-          Aquí se mostrará {datos.espacio} (próximamente).
-        </div>
-      </div>
-    </div>
-  )
+  const Componente = datos.componente
+  return <Componente />
 }
 
 export default AdminSeccion

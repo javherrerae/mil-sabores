@@ -1,4 +1,4 @@
-function ResumenPedido({ items, subtotal, costoEnvio, total }) {
+function ResumenPedido({ items, subtotal, costoEnvio, total, descuento = 0 }) {
   return (
     <section className="card p-4">
       <h3>Resumen del Pedido</h3>
@@ -29,6 +29,13 @@ function ResumenPedido({ items, subtotal, costoEnvio, total }) {
             : `$${costoEnvio.toLocaleString('es-CL')}`}
         </span>
       </div>
+
+      {descuento > 0 && (
+        <div className="d-flex justify-content-between text-success">
+          <span>Descuento por beneficio</span>
+          <span>-${descuento.toLocaleString('es-CL')}</span>
+        </div>
+      )}
 
       <hr />
 

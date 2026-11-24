@@ -1,6 +1,9 @@
+import { useEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
+import { revisarSesion } from './lib/auth'
 
 import AdminLayout from './components/AdminLayout'
+import RutaProtegida from './components/RutaProtegida'
 import AdminDashboard from './Pages/AdminDashboard'
 import AdminSeccion from './Pages/AdminSeccion'
 
@@ -24,15 +27,26 @@ import DetalleProducto from './Pages/DetalleProducto'
 import Checkout from './Pages/Checkout'
 import CompraExitosa from './Pages/CompraExitosa'
 import CompraFallida from './Pages/CompraFallida'
+import MisPedidos from './Pages/MisPedidos'
 
 function App() {
   const { pathname } = useLocation()
   const enAdmin = pathname.toLowerCase().startsWith('/admin')
+
+  // Cada minuto: si el token venció se cierra la sesión;
+  // si está por vencer, se renueva
+  useEffect(() => {
+    revisarSesion()
+    const intervalo = setInterval(revisarSesion, 60000)
+    return () => clearInterval(intervalo)
+  }, [])
+
   return (
     <>
       {!enAdmin && <Header />}
       {!enAdmin && <Navegacion />}
       <Routes>
+        {/* Rutas públicas */}
         <Route path="/" element={<Home />} />
         <Route path="/catalogo" element={<Catalogo />} />
         <Route path="/tabla_porciones" element={<Tabla_porciones />} />
@@ -40,17 +54,32 @@ function App() {
         <Route path="/Contacto" element={<Contacto />} />
         <Route path="/Blog" element={<Blog />} />
         <Route path="/Faq" element={<Faq />} />
-        <Route path="/Perfil" element={<Perfil />} />
         <Route path="/carrito" element={<Carrito />} />
         <Route path="/login" element={<Login />} />
         <Route path="/registro" element={<Registro />} />
         <Route path="/recuperar-password" element={<RecuperarPassword />} />
         <Route path="/producto/:id" element={<DetalleProducto />} />
-        <Route path="/checkout" element={<Checkout />} />
-        <Route path="/compra-exitosa/:id" element={<CompraExitosa />} />
         <Route path="/compra-fallida" element={<CompraFallida />} />
-        <Route path="/admin" element={<AdminLayout><AdminDashboard /></AdminLayout>}/>
-        <Route path="/admin/:seccion" element={<AdminLayout><AdminSeccion /></AdminLayout>}/>
+
+        {/* Rutas para cualquier usuario con sesión */}
+        <Route path="/Perfil" element={<RutaProtegida><Perfil /></RutaProtegida>} />
+        <Route path="/checkout" element={<RutaProtegida><Checkout /></RutaProtegida>} />
+        <Route path="/compra-exitosa/:id" element={<RutaProtegida><CompraExitosa /></RutaProtegida>} />
+        <Route path="/mis-pedidos" element={<RutaProtegida><MisPedidos /></RutaProtegida>} />
+        <Route path="/pedido/:id" element={<RutaProtegida><CompraExitosa /></RutaProtegida>} />
+
+        {/* Panel: solo ADMIN y VENDEDOR */}
+        <Route path="/admin" element={
+          <RutaProtegida roles={['ADMIN']}>
+            <AdminLayout><AdminDashboard /></AdminLayout>
+          </RutaProtegida>
+        } />
+        <Route path="/admin/:seccion" element={
+          <RutaProtegida roles={['ADMIN', 'VENDEDOR']}>
+            <AdminLayout><AdminSeccion /></AdminLayout>
+          </RutaProtegida>
+        } />
+
         <Route path="*" element={
           <main className="container py-5 text-center">
             <h1>Página no encontrada</h1>

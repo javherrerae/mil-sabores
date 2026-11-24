@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { obtenerProductoPorId } from '../data/productos'
+import { useFetch } from '../hooks/useFetch'
+import { API_URL } from '../data/api'
 import { agregarAlCarrito } from '../data/carrito'
 import PrecioProducto from '../components/PrecioProducto'
 
@@ -10,7 +11,7 @@ import '../css/bootstrap.min.css'
 function DetalleProducto() {
   // logica
   const { id } = useParams()
-  const producto = obtenerProductoPorId(id)
+  const { data: producto, loading, error } = useFetch(`${API_URL}/productos/${id}`)
 
   const [cantidad, setCantidad] = useState(1)
   const [mensaje, setMensaje] = useState('')
@@ -20,7 +21,8 @@ function DetalleProducto() {
   }
 
   function sumar() {
-    setCantidad((anterior) => anterior + 1)
+    // no se puede pedir más de lo que hay en stock
+    setCantidad((anterior) => Math.min(producto.stock, anterior + 1))
   }
 
   function agregar() {
@@ -32,8 +34,17 @@ function DetalleProducto() {
     }
   }
 
-  // si el id de la URL no existe, salta un aviso
-  if (!producto) {
+  // mientras se espera la respuesta del backend
+  if (loading) {
+    return (
+      <main className="container py-5 text-center">
+        <p>Cargando producto...</p>
+      </main>
+    )
+  }
+
+  // si el id no existe (404) o falla la conexión, salta un aviso
+  if (error || !producto) {
     return (
       <main className="container py-5 text-center">
         <h1>Producto no encontrado</h1>
@@ -63,6 +74,7 @@ function DetalleProducto() {
           <h1 className="fuente-artistica">{producto.nombre}</h1>
           <p>{producto.descripcion}</p>
           <PrecioProducto producto={producto} />
+          <p className="text-muted">Stock disponible: {producto.stock}</p>
 
           <div className="d-flex align-items-center gap-2 mb-3">
             <button
@@ -74,13 +86,23 @@ function DetalleProducto() {
               -
             </button>
             <span>{cantidad}</span>
-            <button type="button" className="btn-cantidad" onClick={sumar}>
+            <button
+              type="button"
+              className="btn-cantidad"
+              disabled={cantidad >= producto.stock}
+              onClick={sumar}
+            >
               +
             </button>
           </div>
 
-          <button type="button" className="btn-marron" onClick={agregar}>
-            Añadir al Carrito
+          <button
+            type="button"
+            className="btn-marron"
+            onClick={agregar}
+            disabled={producto.stock === 0}
+          >
+            {producto.stock === 0 ? 'Sin stock' : 'Añadir al Carrito'}
           </button>
 
           {mensaje && (

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { registrarUsuario } from '../lib/authDemo'
+import { registrarUsuario } from '../lib/auth'
 import '../css/estilos.css'
 
 const inicio = {
@@ -77,7 +77,6 @@ function Registro() {
       <div className="caja-formulario">
         <h1 className="titulo-centrado">Crea tu Cuenta</h1>
         <p className="subtitulo-centrado">Únete a nuestra dulce comunidad</p>
-        <p className="nota-campo">Demostración local: no uses contraseñas ni datos personales reales.</p>
 
         <form id="formRegistro" onSubmit={registrar} noValidate>
           {campos.map(({ name, label, type, placeholder }) => (
@@ -90,7 +89,7 @@ function Registro() {
                 required={name !== 'codigoPromo'}
               />
               {name === 'email' && (
-                <small className="nota-campo">El correo institucional permite identificar beneficios de demostración.</small>
+                <small className="nota-campo">Con tu correo Duoc obtienes beneficios de estudiante.</small>
               )}
             </div>
           ))}

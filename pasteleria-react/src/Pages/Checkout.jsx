@@ -3,8 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import FormularioCheckout from '../components/FormularioCheckout'
 import ResumenPedido from '../components/ResumenPedido'
 import { obtenerCarrito, vaciarCarrito } from '../data/carrito'
-import { OPCIONES_ENVIO, crearOrden } from '../data/ordenes'
-import { obtenerSesion } from '../lib/authDemo'
+import { OPCIONES_ENVIO, crearBoleta } from '../data/ordenes'
 
 import '../css/estilos.css'
 import '../css/bootstrap.min.css'
@@ -22,13 +21,13 @@ const datosIniciales = {
 function Checkout() {
   // logica
   const navigate = useNavigate()
-  const sesion = obtenerSesion()
 
   const [items] = useState(obtenerCarrito)
   const [datos, setDatos] = useState(datosIniciales)
   const [error, setError] = useState('')
+  const [procesando, setProcesando] = useState(false)
 
-  // Totales: el envío depende de la opción elegida
+  // Totales de referencia (el total definitivo, con beneficios, lo calcula el backend)
   const opcionEnvio = OPCIONES_ENVIO.find((opcion) => opcion.valor === datos.envio)
   const costoEnvio = opcionEnvio.costo
   const subtotal = items.reduce(
@@ -43,8 +42,9 @@ function Checkout() {
     setError('')
   }
 
-  function pagar(evento) {
+  async function pagar(evento) {
     evento.preventDefault()
+    if (procesando) return
 
     const tarjeta = datos.tarjeta.replace(/\s/g, '')
 
@@ -76,41 +76,34 @@ function Checkout() {
       return
     }
 
-    // Simulación: las tarjetas que terminan en 0000 son rechazadas
+    // Simulación de pasarela de pago: las tarjetas que terminan en 0000 son rechazadas
     if (tarjeta.endsWith('0000')) {
       navigate('/compra-fallida')
       return
     }
 
-    // Pago aprobado: guardamos la orden (sin número de tarjeta ni CVV)
-    const orden = crearOrden({
-      email: sesion.email,
-      nombre: datos.nombre.trim(),
-      direccion: datos.direccion.trim(),
-      fechaEntrega: datos.fecha,
-      envio: datos.envio,
-      items,
-      subtotal,
-      costoEnvio,
-      total,
-      ultimos4: tarjeta.slice(-4)
-    })
+    // Pago aprobado: se registra la boleta en el backend (sin número de tarjeta ni CVV)
+    setProcesando(true)
+    try {
+      const boleta = await crearBoleta(
+        {
+          nombreRecibe: datos.nombre.trim(),
+          direccion: datos.direccion.trim(),
+          fechaEntrega: datos.fecha,
+          tipoEnvio: datos.envio,
+          ultimos4: tarjeta.slice(-4)
+        },
+        items
+      )
 
-    vaciarCarrito()
-    navigate(`/compra-exitosa/${orden.id}`)
-  }
-
-  // Sin sesión no se puede pagar
-  if (!sesion) {
-    return (
-      <main className="container py-5 text-center">
-        <h1>Inicia sesión para pagar</h1>
-        <p>Necesitamos saber quién realiza la compra.</p>
-        <Link to="/login" className="btn-marron">
-          Iniciar sesión
-        </Link>
-      </main>
-    )
+      vaciarCarrito()
+      navigate(`/compra-exitosa/${boleta.id}`)
+    } catch (err) {
+      // Ej: "Stock insuficiente para Torta Amor (disponible: 2)"
+      setError(err.message)
+    } finally {
+      setProcesando(false)
+    }
   }
 
   // Sin productos no hay nada que pagar
@@ -139,6 +132,7 @@ function Checkout() {
             onEnviar={pagar}
             error={error}
           />
+          {procesando && <p className="text-center mt-2">Procesando compra...</p>}
         </div>
 
         <div className="col-12 col-lg-5">
@@ -148,6 +142,10 @@ function Checkout() {
             costoEnvio={costoEnvio}
             total={total}
           />
+          <p className="text-muted small mt-2">
+            Si tienes beneficios (mayor de 50 años o código FELICES50), el
+            descuento se aplica al confirmar la compra.
+          </p>
         </div>
       </div>
     </main>

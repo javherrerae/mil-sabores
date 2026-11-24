@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { actualizarPerfil, cerrarSesion, obtenerPerfil, obtenerSesion } from '../lib/authDemo'
+import { actualizarPerfil, cerrarSesion, obtenerPerfil } from '../lib/auth'
 import '../css/estilos.css'
 
 function Perfil() {
@@ -11,9 +11,10 @@ function Perfil() {
     telefono: usuario?.telefono || ''
   }))
   const [aviso, setAviso] = useState(null)
+  const [guardando, setGuardando] = useState(false)
   const navigate = useNavigate()
 
-  if (!obtenerSesion() || !usuario) return <Navigate to="/login" replace />
+  if (!usuario) return <Navigate to="/login" replace />
 
   function cambiar(evento) {
     const { name, value } = evento.target
@@ -21,7 +22,7 @@ function Perfil() {
     setAviso(null)
   }
 
-  function guardar(evento) {
+  async function guardar(evento) {
     evento.preventDefault()
     const nombre = datos.nombre.trim()
     const email = datos.email.trim()
@@ -40,12 +41,15 @@ function Perfil() {
       return
     }
 
+    setGuardando(true)
     try {
-      actualizarPerfil({ nombre, email, telefono })
-      setUsuario(obtenerPerfil())
-      setAviso({ tipo: 'exito', texto: 'Datos de demostración actualizados.' })
+      const actualizado = await actualizarPerfil({ nombre, email, telefono })
+      setUsuario(actualizado)
+      setAviso({ tipo: 'exito', texto: 'Datos actualizados correctamente.' })
     } catch (error) {
       setAviso({ tipo: 'error', texto: error.message })
+    } finally {
+      setGuardando(false)
     }
   }
 
@@ -60,9 +64,7 @@ function Perfil() {
         <h1 className="titulo-cuenta">Mi cuenta</h1>
         <aside className="sidebar-cuenta">
           <Link to="/Perfil" className="item-sidebar activo">Mis datos</Link>
-          <span className="item-sidebar" aria-disabled="true">Mis pedidos (próximamente)</span>
-          <span className="item-sidebar" aria-disabled="true">Direcciones (próximamente)</span>
-          <span className="item-sidebar" aria-disabled="true">Métodos de pago (próximamente)</span>
+          <Link to="/mis-pedidos" className="item-sidebar">Mis pedidos</Link> 
           <button type="button" className="item-sidebar" onClick={salir}>
             Cerrar sesión
           </button>
@@ -70,7 +72,6 @@ function Perfil() {
       </div>
       <div className="columna-contenido">
         <h2 className="titulo-cuenta">Información Personal</h2>
-        <p className="nota-campo">Datos guardados solo en este navegador, para fines académicos.</p>
         <form className="form-perfil" onSubmit={guardar} noValidate>
           {[
             ['nombre', 'Nombre', 'text'],
@@ -87,9 +88,22 @@ function Perfil() {
           ))}
           {aviso && <p className={`mensaje-${aviso.tipo}`} role="status">{aviso.texto}</p>}
           <div className="caja-boton-derecha">
-            <button type="submit" className="btn-marron btn-guardar">Guardar cambios</button>
+            <button type="submit" className="btn-marron btn-guardar" disabled={guardando}>
+              {guardando ? 'Guardando...' : 'Guardar cambios'}
+            </button>
           </div>
         </form>
+
+        <h2 className="titulo-cuenta mt-4">Mis beneficios</h2>
+        {usuario.beneficios && usuario.beneficios.length > 0 ? (
+          <ul>
+            {usuario.beneficios.map((beneficio) => (
+              <li key={beneficio}>{beneficio}</li>
+            ))}
+          </ul>
+        ) : (
+          <p className="nota-campo">No tienes beneficios activos.</p>
+        )}
       </div>
     </main>
   )

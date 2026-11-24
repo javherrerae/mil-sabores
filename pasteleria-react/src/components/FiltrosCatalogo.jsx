@@ -19,7 +19,7 @@ const grupos = [
   },
   {
     titulo: 'Dietéticas',
-    campo: 'diet',
+    campo: 'dieta',
     opciones: [
       { valor: 'sin-azucar', texto: 'Sin azúcar' },
       { valor: 'sin-gluten', texto: 'Sin gluten' },

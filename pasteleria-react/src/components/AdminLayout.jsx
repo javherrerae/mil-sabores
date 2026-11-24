@@ -1,31 +1,30 @@
-import { Link, NavLink, Navigate, useNavigate } from 'react-router-dom'
-import { cerrarSesion, esAdmin } from '../lib/authDemo'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { cerrarSesion } from '../lib/auth'
+import { useSesion } from '../hooks/useSesion'
 
 import '../css/bootstrap.min.css'
 import '../css/admin.css'
 
+// Cada enlace indica qué roles pueden verlo
 const enlaces = [
-  { to: '/admin', texto: 'Dashboard' },
-  { to: '/admin/ordenes', texto: 'Órdenes' },
-  { to: '/admin/productos', texto: 'Productos' },
-  { to: '/admin/categorias', texto: 'Categorías' },
-  { to: '/admin/usuarios', texto: 'Usuarios' },
-  { to: '/admin/reportes', texto: 'Reportes' },
-  { to: '/admin/perfil', texto: 'Perfil' }
+  { to: '/admin', texto: 'Dashboard', roles: ['ADMIN'] },
+  { to: '/admin/ordenes', texto: 'Órdenes', roles: ['ADMIN', 'VENDEDOR'] },
+  { to: '/admin/productos', texto: 'Productos', roles: ['ADMIN', 'VENDEDOR'] },
+  { to: '/admin/categorias', texto: 'Categorías', roles: ['ADMIN'] },
+  { to: '/admin/usuarios', texto: 'Usuarios', roles: ['ADMIN'] }
 ]
 
 function AdminLayout({ children }) {
   // logica
   const navigate = useNavigate()
+  const { usuario, rol } = useSesion()
+
+  // Solo se muestran los enlaces permitidos para el rol del usuario
+  const enlacesVisibles = enlaces.filter((enlace) => enlace.roles.includes(rol))
 
   function salir() {
     cerrarSesion()
     navigate('/login')
-  }
-
-  // Solo el administrador puede ver el panel
-  if (!esAdmin()) {
-    return <Navigate to="/login" replace />
   }
 
   // render
@@ -38,23 +37,29 @@ function AdminLayout({ children }) {
         className="admin-lateral p-3 d-flex flex-column"
         style={{ width: '230px' }}
       >
-        <h2 className="h5 mb-4">Mil Sabores Admin</h2>
+        <h2 className="h5 mb-1">Mil Sabores</h2>
+        <p className="small mb-4">
+          {rol === 'ADMIN' ? 'Administrador' : 'Vendedor'}: {usuario?.nombre}
+        </p>
 
         <nav className="nav flex-column gap-1 flex-grow-1">
-          {enlaces.map((enlace) => (
+          {enlacesVisibles.map((enlace) => (
             <NavLink
               key={enlace.to}
               to={enlace.to}
               end={enlace.to === '/admin'}
               className={({ isActive }) =>
-              'nav-link admin-enlace rounded' + (isActive ? ' activo' : '')
-            }
+                'nav-link admin-enlace rounded' + (isActive ? ' activo' : '')
+              }
             >
               {enlace.texto}
             </NavLink>
           ))}
         </nav>
 
+        <Link to="/Perfil" className="btn admin-boton-tienda mb-2">
+          Mi cuenta
+        </Link>
         <Link to="/" className="btn admin-boton-tienda mb-2">
           Tienda
         </Link>
