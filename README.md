@@ -1,134 +1,152 @@
-# 🍰 Pastelería Mil Sabores
+# Pastelería Mil Sabores
 
-Proyecto web desarrollado para **Pastelería Mil Sabores**, una tienda virtual orientada a la visualización y compra de productos de pastelería.
+Tienda online de la pastelería Mil Sabores: catálogo con filtros, carrito, checkout con boleta, perfil con beneficios y panel de administración por roles.
 
-El sistema permite navegar por un catálogo de productos, registrarse, iniciar sesión, agregar productos al carrito, modificar cantidades, realizar un proceso de checkout y administrar información básica del usuario.
+Proyecto de la asignatura DSY1104 Desarrollo Full Stack II (Duoc UC), hecho por Javier Herrera y Simón Ojeda. Profesor: Freddy Campos Orellana.
 
----
+| Parte | Tecnología | Repositorio |
+| --- | --- | --- |
+| Frontend | React 19 + Vite, React Router 7, Bootstrap 5 | [mil-sabores](https://github.com/javherrerae/mil-sabores) (este repositorio, carpeta `pasteleria-react/`) |
+| Backend | Spring Boot 4.2 (Java 21), Spring Security + JWT, JPA | [mil-sabores-backend](https://github.com/javherrerae/mil-sabores-backend) |
+| Base de datos | MySQL (XAMPP) | Script en `mil-sabores-backend/database/mil_sabores.sql` |
 
-## 📌 Descripción del proyecto
+## Funcionalidades
 
-**Mil Sabores** corresponde a una aplicación web desarrollada utilizando tecnologías Front-End.
+### Tienda (pública)
 
-El proyecto busca representar el funcionamiento básico de una tienda online de pastelería, proporcionando una interfaz sencilla que permita al usuario:
+- Catálogo cargado desde la API, con filtros por categoría, forma, tamaño y dieta, opción "solo ofertas" y buscador.
+- Detalle de producto con stock disponible.
+- Carrito persistente (localStorage) con cantidades, subtotal y contador en el encabezado.
+- Blog, preguntas frecuentes, guía de porciones, quiénes somos y contacto.
 
-- Navegar por diferentes secciones del sitio.
-- Consultar productos disponibles.
-- Filtrar productos según sus características.
-- Registrarse en el sistema.
-- Iniciar y cerrar sesión.
-- Agregar productos al carrito.
-- Modificar cantidades dentro del carrito.
-- Eliminar productos.
-- Calcular automáticamente subtotales y total de compra.
-- Completar un proceso de checkout.
-- Visualizar y editar información del perfil.
-- Utilizar un formulario de contacto.
-- Consultar preguntas frecuentes.
-- Consultar contenido informativo de la pastelería.
+### Clientes (con sesión)
 
----
+- Registro e inicio de sesión con token JWT (dura 1 hora y se renueva solo).
+- Perfil editable con beneficios: 50 % para mayores de 50 años, 10 % con el código `FELICES50`, beneficio estudiante con correo Duoc.
+- Checkout con datos de envío, entrega a domicilio ($3.990) o retiro en tienda, y pago simulado.
+- Boleta de compra exitosa, página de pago rechazado e historial en *Mis pedidos*.
 
-## 🎯 Objetivo
+### Panel de administración
 
-Desarrollar una página web funcional para una pastelería utilizando **HTML, CSS y JavaScript**, aplicando conceptos de:
+| Sección | ADMIN | VENDEDOR |
+| --- | --- | --- |
+| Dashboard | Sí | No |
+| Órdenes | Sí | Sí |
+| Productos | Crear, editar y eliminar | Solo ver |
+| Categorías | Sí | No |
+| Usuarios | Sí | No |
 
-- Estructura semántica en HTML.
-- Diseño y estilos mediante CSS.
-- Diseño adaptable a distintos tamaños de pantalla.
-- Manipulación del DOM mediante JavaScript.
-- Eventos.
-- Validación de formularios.
-- Arreglos y objetos.
-- Almacenamiento de información mediante LocalStorage.
-- Componentes de Bootstrap.
+## Requisitos
 
----
+- Node.js 20 o superior y npm
+- Java 21 (el backend trae Maven Wrapper, no hace falta instalar Maven)
+- XAMPP con MySQL en el puerto 3306 (usuario `root`, sin contraseña)
+- Google Chrome (para ejecutar las pruebas con Karma)
 
-## 🛠️ Tecnologías utilizadas
+## Puesta en marcha
 
-### HTML5
+### 1. Base de datos
 
-Utilizado para crear la estructura y contenido de las diferentes páginas del proyecto.
+1. Abrir XAMPP e iniciar MySQL.
+2. En phpMyAdmin (`http://localhost/phpmyadmin`) importar `database/mil_sabores.sql` del repositorio del backend.
+   Crea la base `mil_sabores` con 3 categorías, 6 productos y el usuario administrador.
 
-### CSS3
+### 2. Backend
 
-Utilizado para definir:
+```bash
+git clone https://github.com/javherrerae/mil-sabores-backend.git
+cd mil-sabores-backend
+./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
+```
 
-- Colores.
-- Tipografías.
-- Tamaños.
-- Botones.
-- Formularios.
-- Distribución de elementos.
-- Diseño responsive.
-- Catálogo.
-- Carrito.
-- Perfil de usuario.
+La API queda en `http://localhost:8080/api/v1` y Swagger en `http://localhost:8080/swagger-ui.html`.
 
-### JavaScript
+### 3. Frontend
 
-Utilizado para implementar la lógica e interacción del sitio, incluyendo:
+```bash
+git clone https://github.com/javherrerae/mil-sabores.git
+cd mil-sabores/pasteleria-react
+npm install
+npm run dev
+```
 
-- Registro de usuarios.
-- Inicio de sesión.
-- Validaciones.
-- Carrito de compras.
-- Filtros del catálogo.
-- Checkout.
-- Perfil.
-- Contacto.
-- Manejo de LocalStorage.
+Abrir `http://localhost:5173`.
 
-### Bootstrap
+> El backend solo acepta peticiones desde `http://localhost:5173` (CORS). Si Vite abre otro puerto, cerrar el proceso que ocupa el 5173.
 
-Se utiliza Bootstrap para complementar el diseño e implementar algunos componentes visuales e interactivos del sitio.
+### Usuario de prueba
 
----
+| Rol | Correo | Contraseña |
+| --- | --- | --- |
+| ADMIN | `admin@milsabores.cl` | `admin123` |
 
-## 📂 Estructura del proyecto
+Los clientes se crean desde Registrarse. Los vendedores los crea el administrador en la sección Usuarios del panel.
 
-```text
-mil-sabores/
-│
-├── css/
-│   ├── bootstrap.min.css
-│   ├── estilos.css
-│   ├── formularios.css
-│   ├── tienda.css
-│   ├── usuario.css
-│   └── uso_global.css
-│
-├── img/
-│   ├── imágenes de productos
-│   ├── logos
-│   ├── iconos
-│   └── recursos gráficos
-│
-├── js/
-│   ├── bootstrap.bundle.min.js
-│   ├── carrito.js
-│   ├── catalogo.js
-│   ├── checkout.js
-│   ├── contacto.js
-│   ├── login.js
-│   ├── perfil.js
-│   ├── recuperar-password.js
-│   └── registro.js
-│
-├── index.html
-├── products.html
-├── carrito.html
-├── checkout.html
-├── login.html
-├── register.html
-├── perfil.html
-├── contacto.html
-├── blog.html
-├── faq.html
-├── quienes-somos.html
-├── historial-pedidos.html
-├── recuperar-password.html
-├── detalle-producto.html
-├── tabla_porciones.html
-└── README.md
+### Pago simulado
+
+El checkout es una demostración académica: no uses datos reales.
+- Tarjeta de 16 dígitos, vencimiento `MM/AA`, CVV de 3 dígitos.
+- Una tarjeta que termina en `0000` simula un pago rechazado.
+- Ejemplo aprobado: `4242 4242 4242 4242`, `12/28`, `123`.
+
+## Pruebas
+
+Las pruebas unitarias usan Jasmine y corren con Karma en Chrome sin interfaz; Istanbul genera el informe de cobertura.
+
+```bash
+cd pasteleria-react
+npm test             # una pasada
+npm run test:watch   # se vuelve a ejecutar al guardar
+```
+
+El informe de cobertura queda en `pasteleria-react/coverage/html/index.html`.
+
+Hay 42 pruebas en 9 archivos (`src/tests/*.spec.jsx`) y todas pasan. Cubren componentes (props, estado, eventos), el carrito, las llamadas a la API con `fetch` simulado y la sesión con JWT. Cobertura del 9 de diciembre de 2026: 81,04 % de sentencias, 76,47 % de ramas, 88,09 % de funciones y 81,94 % de líneas. El detalle está en el documento de cobertura de testing.
+
+En Windows, si PowerShell bloquea `npm`, usa `npm.cmd test`.
+
+## Estructura del frontend
+
+```
+pasteleria-react/
+├── public/img/            Imágenes de productos, logos e íconos
+├── src/
+│   ├── App.jsx            Rutas (React Router) y revisión del token cada minuto
+│   ├── main.jsx           Punto de entrada
+│   ├── Pages/             Una vista por ruta (Catalogo, Carrito, Checkout, Admin*, ...)
+│   ├── components/        Piezas reutilizables (ProductoCard, CarritoItem, RutaProtegida, ...)
+│   ├── hooks/             useFetch (datos de la API) y useSesion (usuario y rol)
+│   ├── data/              api.js (URL base), carrito.js (localStorage) y llamadas a la API
+│   ├── lib/auth.js        Login, registro, perfil, token y fetchConToken
+│   ├── css/               Estilos propios y Bootstrap
+│   └── tests/             Pruebas Jasmine (*.spec.jsx)
+├── karma.conf.cjs         Configuración de Karma, webpack y cobertura
+└── package.json
+```
+
+La carpeta raíz conserva el sitio original en HTML, CSS y JavaScript (primera entrega) y `documentacion/` guarda el ERS y las planillas de requerimientos.
+
+## API
+
+| Recurso | Endpoints principales |
+| --- | --- |
+| Autenticación | `POST /auth/registro`, `POST /auth/login`, `POST /auth/refresh` |
+| Productos | `GET /productos`, `GET /productos/{id}`, `POST`, `PUT`, `DELETE` (ADMIN) |
+| Categorías | `GET /categorias`, `POST`, `PUT`, `DELETE` (ADMIN) |
+| Usuarios | `GET/PUT /usuarios/perfil`, CRUD `/usuarios` (ADMIN) |
+| Boletas | `POST /boletas`, `GET /boletas/mias`, `GET /boletas` (ADMIN, VENDEDOR) |
+
+El detalle de cada endpoint está en la documentación de la API y en Swagger.
+
+## Documentación
+
+- ERS v2.0 (Especificación de Requisitos de Software)
+- Documento de cobertura de testing (Evaluación 2)
+- Documentación de la API
+- Manual de usuario
+
+## Alcance académico
+
+- El pago es simulado: no hay pasarela real y solo se guardan los últimos 4 dígitos de la tarjeta.
+- El formulario de contacto y la recuperación de contraseña validan los datos y no envían correos.
+- La clave para firmar los tokens está en `application.properties` para facilitar la evaluación; en producción iría en una variable de entorno.
